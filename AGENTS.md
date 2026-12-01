@@ -7,6 +7,7 @@ Mailroom is a command-line tool for one newsletter: Kettlebird Tea's Steep Club.
 - Use uv for everything (`uv run`, `uv add`, `uv sync`). Never call pip or python directly.
 - Never use a real person's email address. Use @example.com, and @resend.dev for practice sends.
 - Commit and push after every step.
+- Run `uv run mailroom` and check it works before each commit, so every commit is a known-good point.
 
 ## How I learn
 
