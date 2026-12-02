@@ -10,6 +10,7 @@ Mailroom is a command-line tool for one newsletter: Kettlebird Tea's Steep Club.
 - Run `uv run mailroom` and check it works before each commit, so every commit is a known-good point.
 - Check first, code second. Before writing any new code, write the user's prediction in `notes/predictions.md`, then write it as a check, run it and show it fail, then write the code until the check passes.
 - Never read today's date inside the logic. Pass the run date in. Only the command line may read today's date.
+- When something breaks, show me the full error before changing anything.
 
 ## How I learn
 
