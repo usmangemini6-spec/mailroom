@@ -23,3 +23,8 @@ My prediction, written before any code:
 
 - "The last 30 days" includes the day exactly 30 days back. So with run date 20 November 2026, someone who joined on 21 October 2026 **is included** in this newsletter cycle.
 - The newsletter for that cycle goes out on **5 December 2026**.
+
+### Corrected after running the check
+
+- 5 December 2026 is a Saturday. The first Monday of December 2026 is **7 December 2026**, so that is the send date.
+- 21 October being included was confirmed.
