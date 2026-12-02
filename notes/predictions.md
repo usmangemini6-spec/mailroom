@@ -18,3 +18,8 @@ My prediction, written before any code:
 - Run date 20 November 2026. Does "the last 30 days" include someone who joined on 21 October 2026? **No.**
 - Why: a month has at most 31 days, and 21 October 2026 would be the 32nd day.
 - In February the count will be at most 28 or 29 days, depending on the leap year.
+
+### Revised, before any code
+
+- "The last 30 days" includes the day exactly 30 days back. So with run date 20 November 2026, someone who joined on 21 October 2026 **is included** in this newsletter cycle.
+- The newsletter for that cycle goes out on **5 December 2026**.
