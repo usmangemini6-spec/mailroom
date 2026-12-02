@@ -28,3 +28,13 @@ My prediction, written before any code:
 
 - 5 December 2026 is a Saturday. The first Monday of December 2026 is **7 December 2026**, so that is the send date.
 - 21 October being included was confirmed.
+
+## Subscribers in the last 30 days, and the next send
+
+My prediction, written before any code:
+
+- With the run date 2026-11-20, **7** subscribers joined in the last 30 days. Someone who joined on 2026-10-21 counts.
+- The next send is the first Monday of the next month:
+  - run date 2026-11-20 gives **2026-12-07**
+  - run date 2026-12-07 gives **2027-01-04**
+- Commands to add: `subscribers --since-days 30` and `next-send`, both with an optional `--run-date`. Only the command line may read today's date.
