@@ -7,8 +7,9 @@ Mailroom is a command-line tool for one newsletter: Kettlebird Tea's Steep Club.
 - Use uv for everything (`uv run`, `uv add`, `uv sync`). Never call pip or python directly.
 - Never use a real person's email address. Use @example.com, and @resend.dev for practice sends.
 - Commit and push after every step.
-- Run `uv run mailroom` and check it works before each commit, so every commit is a known-good point.
-- Check first, code second. Before writing any new code, write the user's prediction in `notes/predictions.md`, then write it as a check, run it and show it fail, then write the code until the check passes.
+- Run `uv run mailroom` and `uv run pytest` and check both work before each commit, so every commit is a known-good point.
+- The checks are now tests. They live in `tests/`, one test per behavior, each named for the behavior it checks.
+- Test first, code second. Before writing any new code, write the user's prediction in `notes/predictions.md`, then write it as a test in `tests/`, run `uv run pytest` and show it fail, then write the code until the test passes.
 - Never read today's date inside the logic. Pass the run date in. Only the command line may read today's date.
 - When something breaks, show me the full error before changing anything.
 

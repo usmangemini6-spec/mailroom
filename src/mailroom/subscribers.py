@@ -13,14 +13,3 @@ def count_groups(path):
         else:
             counts[group] = 1
     return counts
-
-
-# The check comes first: it is my prediction from notes/predictions.md.
-counts = count_groups("data/subscribers.csv")
-
-assert counts["total"] == 24
-assert counts["daily-drinkers"] == 8
-assert counts["tea-curious"] == 8
-assert counts["gift-buyers"] == 8
-
-print("Check passed: 24 subscribers, 8 in each group")
