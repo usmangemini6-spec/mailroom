@@ -8,6 +8,7 @@ Mailroom is a command-line tool for one newsletter: Kettlebird Tea's Steep Club.
 - Never use a real person's email address. Use @example.com, and @resend.dev for practice sends.
 - Commit and push after every step.
 - Run `uv run mailroom` and check it works before each commit, so every commit is a known-good point.
+- Check first, code second. Before writing any new code, write the user's prediction in `notes/predictions.md`, then write it as a check, run it and show it fail, then write the code until the check passes.
 
 ## How I learn
 
