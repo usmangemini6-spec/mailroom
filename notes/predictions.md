@@ -103,3 +103,11 @@ Found when checked (no code changed):
 - A date compared with the text "2026-11-20" with `==` gives `False`, no error. It is silently wrong.
 - A date minus the text "2026-11-20" crashes with `TypeError`.
 - `uv run mailroom subscribers --run-date 20-11-2026` crashes with `ValueError: Invalid isoformat string: '20-11-2026'` and exits 1.
+
+## Wrong run dates crash
+
+My prediction, written before any code. The run date is passed in as text like "2026-11-20", and that stays. A run date of the wrong kind must crash, not quietly give an answer.
+
+- `in_last_30_days("2026-10-21", date(2026, 11, 20))`, a real date instead of text: crashes with `TypeError`
+- `in_last_30_days("2026-10-21", "20-11-2026")`, text in the wrong shape: crashes with `ValueError`
+- Not decided: making the text "2026-11-20" itself crash. That would change the function and the existing tests.

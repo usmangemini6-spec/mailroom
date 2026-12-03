@@ -1,3 +1,7 @@
+from datetime import date
+
+import pytest
+
 from mailroom.dates import count_joined, first_monday, in_last_30_days, in_last_days, next_send
 
 # Dates are written as text, like "2026-10-21".
@@ -26,3 +30,17 @@ def test_next_send_after_20_nov_is_7_december():
 
 def test_next_send_after_7_december_is_4_january():
     assert next_send("2026-12-07") == "2027-01-04"
+
+
+# A run date of the wrong kind must crash, not quietly give an answer.
+# From notes/predictions.md.
+
+
+def test_a_real_date_as_the_run_date_crashes_with_type_error():
+    with pytest.raises(TypeError):
+        in_last_30_days("2026-10-21", date(2026, 11, 20))
+
+
+def test_a_run_date_in_the_wrong_text_shape_crashes_with_value_error():
+    with pytest.raises(ValueError):
+        in_last_30_days("2026-10-21", "20-11-2026")
