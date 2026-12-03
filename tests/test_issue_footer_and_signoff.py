@@ -1,4 +1,4 @@
-from mailroom.issues import check_issue
+from mailroom.checks import check_issue
 
 # These are my predictions from notes/predictions.md.
 

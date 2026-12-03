@@ -1,4 +1,4 @@
-from mailroom.issues import check_subject
+from mailroom.checks import check_subject
 
 # These are my predictions from notes/predictions.md.
 # An issue starts with a line like "Subject: The Steep Club opens Monday".

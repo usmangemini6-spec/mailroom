@@ -96,13 +96,3 @@ def check_issue(issue_text):
     problems = problems + check_footer(issue_text)
     problems = problems + check_signoff(issue_text)
     return problems
-
-
-def check_file(path):
-    if path is None:
-        return ["No issue file given"]
-
-    file = open(path, encoding="utf-8")
-    text = file.read()
-    file.close()
-    return check_issue(text)

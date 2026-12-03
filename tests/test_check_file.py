@@ -1,4 +1,4 @@
-from mailroom.issues import check_file
+from mailroom.issue import check_file
 
 # My prediction: reading an issue file gives the same answers as checking its text.
 # tests/bad-issue.md has no greeting and no footer, so it has two problems.
