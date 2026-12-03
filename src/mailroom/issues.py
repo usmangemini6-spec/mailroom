@@ -58,9 +58,33 @@ def check_footer(issue_text):
         if "Unsubscribe: {{unsubscribe_url}}" in line:
             has_unsubscribe = True
 
-    if has_reason and has_unsubscribe:
+    if not (has_reason and has_unsubscribe):
+        return ["Footer is missing or incomplete"]
+    if not footer_is_last_two_lines(issue_text):
+        return ["Footer must be the last two lines of the issue"]
+    return []
+
+
+def footer_is_last_two_lines(issue_text):
+    lines = issue_text.strip().split("\n")
+    if len(lines) < 2:
+        return False
+    reason_line = lines[-2].strip()
+    unsubscribe_line = lines[-1].strip()
+    return reason_line.startswith("You're getting this because") and "Unsubscribe: {{unsubscribe_url}}" in unsubscribe_line
+
+
+def check_signoff(issue_text):
+    # Without a footer at the end, check_footer already reports the problem.
+    if not footer_is_last_two_lines(issue_text):
         return []
-    return ["Footer is missing or incomplete"]
+
+    lines = issue_text.strip().split("\n")
+    blank_line = lines[-3].strip() if len(lines) >= 3 else ""
+    signoff_line = lines[-4].strip() if len(lines) >= 4 else ""
+    if len(lines) >= 4 and blank_line == "" and signoff_line != "" and "http" not in signoff_line:
+        return []
+    return ["Issue needs a sign-off before the footer"]
 
 
 def check_issue(issue_text):
@@ -70,6 +94,7 @@ def check_issue(issue_text):
     problems = problems + check_greeting(issue_text)
     problems = problems + check_links(issue_text)
     problems = problems + check_footer(issue_text)
+    problems = problems + check_signoff(issue_text)
     return problems
 
 

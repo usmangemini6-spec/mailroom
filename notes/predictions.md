@@ -65,3 +65,17 @@ Then a command: `uv run mailroom check <issue file>` prints every problem on its
 ## The check command with no file
 
 My prediction, written before any code. `uv run mailroom check` with no issue file is one problem, "No issue file given", so the command prints it and exits 1 like any other problem. It must not crash.
+
+## The footer at the end, and the sign-off
+
+My prediction, written before any code. Rule 5 says the issue ends with a sign-off, then the two-line footer. Gaps 1 and 2 only. The greeting position is left out, and subject-then-preview order is on hold.
+
+Footer at the end:
+- the footer lines at the very top, everything else after them: one problem
+- the footer lines at the end, as in issue 01: no problems
+- the two footer lines separated by other text: one problem
+
+Sign-off before the footer:
+- a sign-off is a non-empty line right before the footer, after a blank line, and it is not the link line
+- the footer straight after the link line, with no sign-off: one problem
+- issue 01: no problems
