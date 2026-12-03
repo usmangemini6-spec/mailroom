@@ -38,3 +38,14 @@ My prediction, written before any code:
   - run date 2026-11-20 gives **2026-12-07**
   - run date 2026-12-07 gives **2027-01-04**
 - Commands to add: `subscribers --since-days 30` and `next-send`, both with an optional `--run-date`. Only the command line may read today's date.
+
+## Checking the subject line
+
+My prediction, written before any code. `check_subject(issue_text)` returns a list of problems, and the list is empty when the subject is fine. The subject is the `Subject: ...` line, 50 characters or fewer.
+
+- "The Steep Club opens Monday": no problems
+- "Your Steep Club box ships on Monday with new teas." (50 characters): no problems
+- "Your Steep Club box ships on Monday with fresh teas" (51 characters): one problem, too long
+- an empty subject: one problem, empty
+- a subject of only spaces: one problem, empty
+- no Subject line at all: one problem, missing

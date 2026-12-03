@@ -1,0 +1,36 @@
+from mailroom.issues import check_subject
+
+# These are my predictions from notes/predictions.md.
+# An issue starts with a line like "Subject: The Steep Club opens Monday".
+
+
+def test_a_short_subject_has_no_problems():
+    assert check_subject("Subject: The Steep Club opens Monday\n\nHi {{first_name}},") == []
+
+
+def test_a_subject_of_exactly_50_characters_has_no_problems():
+    assert check_subject("Subject: Your Steep Club box ships on Monday with new teas.\n\nHi") == []
+
+
+def test_a_subject_of_51_characters_is_too_long():
+    problems = check_subject("Subject: Your Steep Club box ships on Monday with fresh teas\n\nHi")
+    assert len(problems) == 1
+    assert "too long" in problems[0]
+
+
+def test_an_empty_subject_is_a_problem():
+    problems = check_subject("Subject:\n\nHi")
+    assert len(problems) == 1
+    assert "empty" in problems[0]
+
+
+def test_a_subject_of_only_spaces_is_empty():
+    problems = check_subject("Subject:     \n\nHi")
+    assert len(problems) == 1
+    assert "empty" in problems[0]
+
+
+def test_an_issue_with_no_subject_line_has_a_missing_subject():
+    problems = check_subject("Hi {{first_name}},\n\nYou joined our waitlist.")
+    assert len(problems) == 1
+    assert "missing" in problems[0]
