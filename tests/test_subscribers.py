@@ -37,3 +37,18 @@ def test_full_name_with_an_empty_last_name_is_just_the_first_name() -> None:
 def test_full_name_with_a_last_name_of_only_spaces_is_just_the_first_name() -> None:
     subscriber = Subscriber("Ayesha", "   ", "ayesha@example.com", "tea-curious", "2026-09-14", "waitlist form")
     assert subscriber.full_name == "Ayesha"
+
+
+def test_full_name_with_an_empty_first_name_is_just_the_last_name() -> None:
+    subscriber = Subscriber("", "Khan", "khan@example.com", "tea-curious", "2026-09-14", "waitlist form")
+    assert subscriber.full_name == "Khan"
+
+
+def test_full_name_with_a_first_name_of_only_spaces_is_just_the_last_name() -> None:
+    subscriber = Subscriber("   ", "Khan", "khan@example.com", "tea-curious", "2026-09-14", "waitlist form")
+    assert subscriber.full_name == "Khan"
+
+
+def test_full_name_with_both_names_empty_is_empty_text() -> None:
+    subscriber = Subscriber("", "", "nobody@example.com", "tea-curious", "2026-09-14", "waitlist form")
+    assert subscriber.full_name == ""

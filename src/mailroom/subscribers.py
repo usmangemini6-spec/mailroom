@@ -12,9 +12,13 @@ class Subscriber:
 
     @property
     def full_name(self) -> str:
-        if self.last_name.strip() == "":
-            return self.first_name
-        return self.last_name + ", " + self.first_name
+        first = self.first_name.strip()
+        last = self.last_name.strip()
+        if last == "":
+            return first
+        if first == "":
+            return last
+        return last + ", " + first
 
 
 def load_subscribers(path: str) -> list[Subscriber]:

@@ -139,3 +139,8 @@ My prediction, written before any code. `subscriber.full_name` is read like a fi
 - a subscriber with an empty last name and first name Ayesha: `Ayesha`, with no comma and no trailing space
 
 Added after the first two cases: a subscriber whose last name is only spaces, with first name Ayesha, gives `Ayesha`. A spaces-only last name counts as empty.
+
+Added: missing first names.
+- last name Khan and an empty first name: `Khan`, with no comma and no leading space
+- last name Khan and a first name of only spaces: `Khan`. A spaces-only first name counts as empty.
+- both names empty: empty text, with no comma
