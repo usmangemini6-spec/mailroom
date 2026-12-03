@@ -171,3 +171,13 @@ My decision, written before any code, replacing my earlier prediction that Kofi 
 For `data/new-signups.csv`:
 - accepted: Maria, Kofi (stored as `gift-buyers`), Sara, Tom, Ines
 - rejected: Omar (empty email), Lena (empty consent), Hana (date 21/10/2026)
+
+## Two rules of our own: example.com, and not after the run date
+
+My prediction, written before any code. Two accepted rows are still wrong for us.
+- Sara is not at @example.com. The model checks this, because it is about the row alone: an email must end in `@example.com`.
+- Tom joined after the run date. The model cannot check this, because it needs the run date and the model only sees one row. A separate check takes the date and the run date. The run date is passed in. A date on the run date itself is fine, because it is not after.
+
+For `data/new-signups.csv`, with the run date 2026-11-20:
+- accepted: Maria, Kofi (stored as `gift-buyers`), Ines
+- rejected: Omar (empty email), Lena (empty consent), Hana (date 21/10/2026), Sara (email is not @example.com), Tom (joined 2027-01-15, after the run date)
