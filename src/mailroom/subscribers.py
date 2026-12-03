@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from datetime import date
 from typing import Literal
 
-from pydantic import BaseModel, EmailStr, Field, ValidationError
+from pydantic import BaseModel, EmailStr, Field, ValidationError, field_validator
 
 COLUMNS = ["first_name", "last_name", "email", "group", "joined_on", "consent"]
 
@@ -14,6 +14,11 @@ class Subscriber(BaseModel):
     group: Literal["tea-curious", "gift-buyers", "daily-drinkers"]
     joined_on: date
     consent: str = Field(min_length=1)
+
+    @field_validator("group", mode="before")
+    @classmethod
+    def tidy_group(cls, value: str) -> str:
+        return value.strip().lower().replace(" ", "-")
 
     @property
     def full_name(self) -> str:
