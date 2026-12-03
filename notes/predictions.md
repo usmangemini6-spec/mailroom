@@ -115,3 +115,10 @@ My prediction, written before any code. The run date is passed in as text like "
 ## Showing a subscriber's name instead of {{first_name}}
 
 My prediction, written before any code: `print(subscriber)` will show the subscriber's name, instead of `{{first_name}}`.
+
+## Subscriber and Issue as objects
+
+My prediction, written before any code. Rows and issue text should not be passed around raw. `Subscriber` is a dataclass. `Issue` is a class with its subject, preview, body, links, and `personalize(first_name)`.
+
+- `issues/issue-01.md` has one link, `https://kettlebird.example/steep-club`
+- `personalize("Ayesha")` puts `Ayesha` where `{{first_name}}` was, and leaves `{{unsubscribe_url}}` as it is
