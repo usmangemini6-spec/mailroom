@@ -86,3 +86,9 @@ My prediction, written before any code. The subject limit of 50 counts character
 
 - `👍🏽 Thanks for joining` (21 characters, 27 bytes): no problems
 - a subject of 51 characters that includes `👍🏽`: one problem, too long
+
+## Crash, or a wrong answer?
+
+My prediction, written before any code. Which is worse: a crash, or a wrong answer?
+
+- A crash is the better answer. A wrong answer is worse than a crash.
