@@ -1,5 +1,7 @@
 from datetime import date, timedelta
 
+from mailroom.subscribers import Subscriber
+
 
 def in_last_30_days(joined: str, run: str) -> bool:
     joined_date = date.fromisoformat(joined)
@@ -22,16 +24,10 @@ def in_last_days(joined: str, run: str, days: int) -> bool:
     return gap >= 0 and gap <= days
 
 
-def count_joined(path: str, run: str, days: int) -> int:
-    file = open(path, encoding="utf-8")
-    lines = file.readlines()
-    file.close()
-
+def count_joined(subscribers: list[Subscriber], run: str, days: int) -> int:
     count = 0
-    for line in lines[1:]:
-        parts = line.strip().split(",")
-        joined = parts[4]
-        if in_last_days(joined, run, days):
+    for subscriber in subscribers:
+        if in_last_days(subscriber.joined_on, run, days):
             count = count + 1
     return count
 

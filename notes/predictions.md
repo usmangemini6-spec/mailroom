@@ -122,3 +122,11 @@ My prediction, written before any code. Rows and issue text should not be passed
 
 - `issues/issue-01.md` has one link, `https://kettlebird.example/steep-club`
 - `personalize("Ayesha")` puts `Ayesha` where `{{first_name}}` was, and leaves `{{unsubscribe_url}}` as it is
+- the first row of `data/subscribers.csv` loads as a `Subscriber` whose `first_name` is `Ayesha`
+
+My guess for what `print(subscriber)` shows once `Subscriber` is a dataclass: **all six fields**, like `Subscriber(first_name='Ayesha', last_name='Khan', ...)`. This replaces my earlier guess that it shows only the name.
+
+Decisions for the objects:
+- `issue.links` lists markdown links only, like `[text](https://...)`. Bare URLs do not count.
+- `personalize` replaces `{{first_name}}` everywhere it appears: subject, preview and body.
+- No `Subject:` line is "missing" and `Subject:` with nothing after it is "empty". `issue.subject` is `None` when the line is absent.

@@ -2,8 +2,9 @@ import argparse
 import sys
 from datetime import date
 
+from mailroom.checks import check_file
 from mailroom.dates import count_joined, next_send
-from mailroom.issue import check_file
+from mailroom.subscribers import load_subscribers
 
 
 def main() -> None:
@@ -20,7 +21,7 @@ def main() -> None:
         run_date = date.today().isoformat()
 
     if args.command == "subscribers":
-        print(count_joined("data/subscribers.csv", run_date, args.since_days))
+        print(count_joined(load_subscribers("data/subscribers.csv"), run_date, args.since_days))
     elif args.command == "next-send":
         print(next_send(run_date))
     elif args.command == "check":

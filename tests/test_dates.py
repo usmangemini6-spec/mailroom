@@ -3,6 +3,7 @@ from datetime import date
 import pytest
 
 from mailroom.dates import count_joined, first_monday, in_last_30_days, in_last_days, next_send
+from mailroom.subscribers import load_subscribers
 
 # Dates are written as text, like "2026-10-21".
 # These came from my predictions in notes/predictions.md.
@@ -21,7 +22,7 @@ def test_joined_21_oct_is_in_last_30_days_when_days_is_passed_in() -> None:
 
 
 def test_7_subscribers_joined_in_the_last_30_days_of_20_nov() -> None:
-    assert count_joined("data/subscribers.csv", "2026-11-20", 30) == 7
+    assert count_joined(load_subscribers("data/subscribers.csv"), "2026-11-20", 30) == 7
 
 
 def test_next_send_after_20_nov_is_7_december() -> None:
