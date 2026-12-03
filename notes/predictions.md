@@ -181,3 +181,13 @@ My prediction, written before any code. Two accepted rows are still wrong for us
 For `data/new-signups.csv`, with the run date 2026-11-20:
 - accepted: Maria, Kofi (stored as `gift-buyers`), Ines
 - rejected: Omar (empty email), Lena (empty consent), Hana (date 21/10/2026), Sara (email is not @example.com), Tom (joined 2027-01-15, after the run date)
+
+## Bad data is a report, not a crash
+
+My prediction, written before any code. Reading subscribers returns the good ones and every problem, each problem with its row and field. Commands print all the problems and exit with 1. A user's mistake never shows a traceback.
+
+Two things stop everything with one plain sentence and exit with 2: no file, and wrong columns. "Wrong columns" means the header line is wrong. One row with the wrong number of values is only a problem in the report.
+
+For `data/new-signups.csv`, with the run date 2026-11-20 (this replaces my count of 2 good and 6 problems, which only fits if Kofi is rejected):
+- **3 good subscribers**: Maria, Kofi, Ines
+- **5 problems**: row 2 email (Omar), row 3 consent (Lena), row 5 joined_on (Hana), row 6 email (Sara), row 7 joined_on (Tom)
