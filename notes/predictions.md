@@ -163,3 +163,11 @@ For `data/new-signups.csv`:
 - rejected: Omar (empty email), Lena (empty consent), Kofi (group "Gift Buyers" is not one of the three), Hana (date 21/10/2026 is not a real date)
 
 This replaces my earlier prediction that the import takes 7 rows and skips only row 3. It is now 4 accepted and 4 rejected.
+
+## "Gift Buyers" becomes gift-buyers
+
+My decision, written before any code, replacing my earlier prediction that Kofi is rejected. The model accepts "Gift Buyers" by turning it into `gift-buyers` first: capitals become small letters, outer spaces are removed, and inner spaces become hyphens. After that the group must still be exactly one of the three, so "Gift Shoppers" is still rejected.
+
+For `data/new-signups.csv`:
+- accepted: Maria, Kofi (stored as `gift-buyers`), Sara, Tom, Ines
+- rejected: Omar (empty email), Lena (empty consent), Hana (date 21/10/2026)
