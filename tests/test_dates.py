@@ -38,7 +38,8 @@ def test_next_send_after_7_december_is_4_january() -> None:
 
 def test_a_real_date_as_the_run_date_crashes_with_type_error() -> None:
     with pytest.raises(TypeError):
-        in_last_30_days("2026-10-21", date(2026, 11, 20))
+        # This call is wrong on purpose: run must be text, and this test proves a date crashes.
+        in_last_30_days("2026-10-21", date(2026, 11, 20))  # pyright: ignore[reportArgumentType]
 
 
 def test_a_run_date_in_the_wrong_text_shape_crashes_with_value_error() -> None:
