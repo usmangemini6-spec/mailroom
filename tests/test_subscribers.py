@@ -1,3 +1,5 @@
+from datetime import date
+
 from mailroom.subscribers import Subscriber, count_groups, load_subscribers
 
 # These came from my prediction in notes/predictions.md.
@@ -30,25 +32,25 @@ def test_full_name_puts_the_last_name_first() -> None:
 
 
 def test_full_name_with_an_empty_last_name_is_just_the_first_name() -> None:
-    subscriber = Subscriber("Ayesha", "", "ayesha@example.com", "tea-curious", "2026-09-14", "waitlist form")
+    subscriber = Subscriber(first_name="Ayesha", last_name="", email="ayesha@example.com", group="tea-curious", joined_on=date(2026, 9, 14), consent="waitlist form")
     assert subscriber.full_name == "Ayesha"
 
 
 def test_full_name_with_a_last_name_of_only_spaces_is_just_the_first_name() -> None:
-    subscriber = Subscriber("Ayesha", "   ", "ayesha@example.com", "tea-curious", "2026-09-14", "waitlist form")
+    subscriber = Subscriber(first_name="Ayesha", last_name="   ", email="ayesha@example.com", group="tea-curious", joined_on=date(2026, 9, 14), consent="waitlist form")
     assert subscriber.full_name == "Ayesha"
 
 
 def test_full_name_with_an_empty_first_name_is_just_the_last_name() -> None:
-    subscriber = Subscriber("", "Khan", "khan@example.com", "tea-curious", "2026-09-14", "waitlist form")
+    subscriber = Subscriber(first_name="", last_name="Khan", email="khan@example.com", group="tea-curious", joined_on=date(2026, 9, 14), consent="waitlist form")
     assert subscriber.full_name == "Khan"
 
 
 def test_full_name_with_a_first_name_of_only_spaces_is_just_the_last_name() -> None:
-    subscriber = Subscriber("   ", "Khan", "khan@example.com", "tea-curious", "2026-09-14", "waitlist form")
+    subscriber = Subscriber(first_name="   ", last_name="Khan", email="khan@example.com", group="tea-curious", joined_on=date(2026, 9, 14), consent="waitlist form")
     assert subscriber.full_name == "Khan"
 
 
 def test_full_name_with_both_names_empty_is_empty_text() -> None:
-    subscriber = Subscriber("", "", "nobody@example.com", "tea-curious", "2026-09-14", "waitlist form")
+    subscriber = Subscriber(first_name="", last_name="", email="nobody@example.com", group="tea-curious", joined_on=date(2026, 9, 14), consent="waitlist form")
     assert subscriber.full_name == ""
