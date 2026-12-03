@@ -144,3 +144,7 @@ Added: missing first names.
 - last name Khan and an empty first name: `Khan`, with no comma and no leading space
 - last name Khan and a first name of only spaces: `Khan`. A spaces-only first name counts as empty.
 - both names empty: empty text, with no comma
+
+## Importing the new signups
+
+My prediction, written before any code: importing `data/new-signups.csv` will add **7 rows** to the subscribers. `data/subscribers.csv` goes from 24 rows to 31.
