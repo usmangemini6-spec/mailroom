@@ -10,3 +10,7 @@ def test_issue_01_file_has_no_problems():
 
 def test_a_file_with_no_greeting_and_no_footer_has_two_problems():
     assert len(check_file("tests/bad-issue.md")) == 2
+
+
+def test_no_file_given_is_one_problem_not_a_crash():
+    assert check_file(None) == ["No issue file given"]

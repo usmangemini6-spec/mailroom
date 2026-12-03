@@ -74,6 +74,9 @@ def check_issue(issue_text):
 
 
 def check_file(path):
+    if path is None:
+        return ["No issue file given"]
+
     file = open(path, encoding="utf-8")
     text = file.read()
     file.close()

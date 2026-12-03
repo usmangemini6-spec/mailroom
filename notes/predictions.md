@@ -61,3 +61,7 @@ My prediction, written before any code. `check_issue(issue_text)` returns a list
 - no footer, and no greeting: two problems
 
 Then a command: `uv run mailroom check <issue file>` prints every problem on its own line and exits 1, or prints OK and exits 0.
+
+## The check command with no file
+
+My prediction, written before any code. `uv run mailroom check` with no issue file is one problem, "No issue file given", so the command prints it and exits 1 like any other problem. It must not crash.
