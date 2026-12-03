@@ -92,3 +92,14 @@ My prediction, written before any code. The subject limit of 50 counts character
 My prediction, written before any code. Which is worse: a crash, or a wrong answer?
 
 - A crash is the better answer. A wrong answer is worse than a crash.
+
+## A run date passed as the wrong kind of thing
+
+The problem: a teammate passes the run date as the text "2026-11-20" instead of a date. Python does not complain until that line runs, if it complains at all.
+
+My prediction: **a crash is the better answer.**
+
+Found when checked (no code changed):
+- A date compared with the text "2026-11-20" with `==` gives `False`, no error. It is silently wrong.
+- A date minus the text "2026-11-20" crashes with `TypeError`.
+- `uv run mailroom subscribers --run-date 20-11-2026` crashes with `ValueError: Invalid isoformat string: '20-11-2026'` and exits 1.
