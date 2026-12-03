@@ -21,11 +21,11 @@ The Kettlebird Tea team
 """ + FOOTER
 
 
-def test_a_footer_at_the_end_has_no_problems():
+def test_a_footer_at_the_end_has_no_problems() -> None:
     assert check_issue(GOOD_ISSUE) == []
 
 
-def test_a_footer_at_the_very_top_is_one_problem():
+def test_a_footer_at_the_very_top_is_one_problem() -> None:
     body = GOOD_ISSUE.replace(FOOTER, "")
     lines = body.split("\n")
     text = "\n".join(lines[:2]) + "\n" + FOOTER + "\n" + "\n".join(lines[2:])
@@ -34,7 +34,7 @@ def test_a_footer_at_the_very_top_is_one_problem():
     assert "Footer" in problems[0]
 
 
-def test_footer_lines_separated_by_other_text_are_one_problem():
+def test_footer_lines_separated_by_other_text_are_one_problem() -> None:
     text = GOOD_ISSUE.replace(
         "waitlist.\nKettlebird Tea",
         "waitlist.\nSome other text in between.\nKettlebird Tea",
@@ -44,7 +44,7 @@ def test_footer_lines_separated_by_other_text_are_one_problem():
     assert "Footer" in problems[0]
 
 
-def test_a_footer_straight_after_the_link_line_has_no_sign_off():
+def test_a_footer_straight_after_the_link_line_has_no_sign_off() -> None:
     text = GOOD_ISSUE.replace("Steep well,\nThe Kettlebird Tea team\n\n", "")
     problems = check_issue(text)
     assert len(problems) == 1

@@ -12,6 +12,7 @@ Mailroom is a command-line tool for one newsletter: Kettlebird Tea's Steep Club.
 - Test first, code second. Before writing any new code, write the user's prediction in `notes/predictions.md`, then write it as a test in `tests/`, run `uv run pytest` and show it fail, then write the code until the test passes.
 - I decide the test cases and their answers. Never change an expected answer to make a test pass.
 - One module per job. Only the commands module prints.
+- Every function has type hints, and `uv run pyright` must be clean. When pyright finds a problem, fix the call, not the hint.
 - Never read today's date inside the logic. Pass the run date in. Only the command line may read today's date.
 - When something breaks, show me the full error before changing anything.
 

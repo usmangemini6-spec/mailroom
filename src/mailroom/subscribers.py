@@ -1,4 +1,4 @@
-def count_groups(path):
+def count_groups(path: str) -> dict[str, int]:
     file = open(path, encoding="utf-8")
     lines = file.readlines()
     file.close()

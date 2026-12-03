@@ -1,7 +1,7 @@
 from mailroom.checks import check_issue
 
 
-def check_file(path):
+def check_file(path: str | None) -> list[str]:
     if path is None:
         return ["No issue file given"]
 

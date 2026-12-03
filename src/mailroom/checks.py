@@ -1,4 +1,4 @@
-def check_subject(issue_text):
+def check_subject(issue_text: str) -> list[str]:
     problems = []
 
     subject = None
@@ -17,7 +17,7 @@ def check_subject(issue_text):
     return problems
 
 
-def check_preview(issue_text):
+def check_preview(issue_text: str) -> list[str]:
     problems = []
 
     preview = None
@@ -36,20 +36,20 @@ def check_preview(issue_text):
     return problems
 
 
-def check_greeting(issue_text):
+def check_greeting(issue_text: str) -> list[str]:
     if "{{first_name}}" not in issue_text:
         return ["Greeting is missing {{first_name}}"]
     return []
 
 
-def check_links(issue_text):
+def check_links(issue_text: str) -> list[str]:
     count = issue_text.count("](http://") + issue_text.count("](https://")
     if count != 1:
         return ["Issue needs exactly one main link, found " + str(count)]
     return []
 
 
-def check_footer(issue_text):
+def check_footer(issue_text: str) -> list[str]:
     has_reason = False
     has_unsubscribe = False
     for line in issue_text.split("\n"):
@@ -65,7 +65,7 @@ def check_footer(issue_text):
     return []
 
 
-def footer_is_last_two_lines(issue_text):
+def footer_is_last_two_lines(issue_text: str) -> bool:
     lines = issue_text.strip().split("\n")
     if len(lines) < 2:
         return False
@@ -74,7 +74,7 @@ def footer_is_last_two_lines(issue_text):
     return reason_line.startswith("You're getting this because") and "Unsubscribe: {{unsubscribe_url}}" in unsubscribe_line
 
 
-def check_signoff(issue_text):
+def check_signoff(issue_text: str) -> list[str]:
     # Without a footer at the end, check_footer already reports the problem.
     if not footer_is_last_two_lines(issue_text):
         return []
@@ -87,7 +87,7 @@ def check_signoff(issue_text):
     return ["Issue needs a sign-off before the footer"]
 
 
-def check_issue(issue_text):
+def check_issue(issue_text: str) -> list[str]:
     problems = []
     problems = problems + check_subject(issue_text)
     problems = problems + check_preview(issue_text)
