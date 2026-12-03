@@ -130,3 +130,10 @@ Decisions for the objects:
 - `issue.links` lists markdown links only, like `[text](https://...)`. Bare URLs do not count.
 - `personalize` replaces `{{first_name}}` everywhere it appears: subject, preview and body.
 - No `Subject:` line is "missing" and `Subject:` with nothing after it is "empty". `issue.subject` is `None` when the line is absent.
+
+## full_name on Subscriber
+
+My prediction, written before any code. `subscriber.full_name` is read like a field, with no brackets. It is the last name, a comma and a space, then the first name.
+
+- the first row of `data/subscribers.csv` (Ayesha Khan): `Khan, Ayesha`
+- a subscriber with an empty last name and first name Ayesha: `Ayesha`, with no comma and no trailing space
