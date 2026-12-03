@@ -27,7 +27,7 @@ def in_last_days(joined: str, run: str, days: int) -> bool:
 def count_joined(subscribers: list[Subscriber], run: str, days: int) -> int:
     count = 0
     for subscriber in subscribers:
-        if in_last_days(subscriber.joined_on, run, days):
+        if in_last_days(subscriber.joined_on.isoformat(), run, days):
             count = count + 1
     return count
 
