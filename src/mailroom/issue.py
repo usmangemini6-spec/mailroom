@@ -1,5 +1,7 @@
 from dataclasses import dataclass
 
+from mailroom.errors import InputError
+
 
 @dataclass
 class Issue:
@@ -50,7 +52,10 @@ def parse_issue(text: str) -> Issue:
 
 
 def load_issue(path: str) -> Issue:
-    file = open(path, encoding="utf-8")
+    try:
+        file = open(path, encoding="utf-8")
+    except FileNotFoundError:
+        raise InputError("File not found: " + path)
     text = file.read()
     file.close()
     return parse_issue(text)

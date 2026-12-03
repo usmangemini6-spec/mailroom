@@ -14,6 +14,7 @@ Mailroom is a command-line tool for one newsletter: Kettlebird Tea's Steep Club.
 - One module per job. Only the commands module prints.
 - Pass Subscriber and Issue objects around, never raw rows or raw text. Only `load_subscribers` and `parse_issue` turn raw rows and text into objects.
 - Data from outside goes through the model before any code uses it.
+- Report every problem with its row. No traceback for a user's mistake.
 - Every function has type hints, and `uv run pyright` must be clean. When pyright finds a problem, fix the call, not the hint.
 - Never read today's date inside the logic. Pass the run date in. Only the command line may read today's date.
 - When something breaks, show me the full error before changing anything.

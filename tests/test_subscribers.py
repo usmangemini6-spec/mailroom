@@ -1,33 +1,33 @@
 from datetime import date
 
-from mailroom.subscribers import Subscriber, count_groups, load_subscribers
+from mailroom.subscribers import Subscriber, count_groups, read_subscribers
 
 # These came from my prediction in notes/predictions.md.
 
 
 def test_there_are_24_subscribers_in_total() -> None:
-    assert count_groups(load_subscribers("data/subscribers.csv"))["total"] == 24
+    assert count_groups(read_subscribers("data/subscribers.csv", "2026-11-20").subscribers)["total"] == 24
 
 
 def test_daily_drinkers_has_8_subscribers() -> None:
-    assert count_groups(load_subscribers("data/subscribers.csv"))["daily-drinkers"] == 8
+    assert count_groups(read_subscribers("data/subscribers.csv", "2026-11-20").subscribers)["daily-drinkers"] == 8
 
 
 def test_tea_curious_has_8_subscribers() -> None:
-    assert count_groups(load_subscribers("data/subscribers.csv"))["tea-curious"] == 8
+    assert count_groups(read_subscribers("data/subscribers.csv", "2026-11-20").subscribers)["tea-curious"] == 8
 
 
 def test_gift_buyers_has_8_subscribers() -> None:
-    assert count_groups(load_subscribers("data/subscribers.csv"))["gift-buyers"] == 8
+    assert count_groups(read_subscribers("data/subscribers.csv", "2026-11-20").subscribers)["gift-buyers"] == 8
 
 
 def test_the_first_row_of_the_file_loads_as_ayesha() -> None:
-    subscribers = load_subscribers("data/subscribers.csv")
+    subscribers = read_subscribers("data/subscribers.csv", "2026-11-20").subscribers
     assert subscribers[0].first_name == "Ayesha"
 
 
 def test_full_name_puts_the_last_name_first() -> None:
-    subscriber = load_subscribers("data/subscribers.csv")[0]
+    subscriber = read_subscribers("data/subscribers.csv", "2026-11-20").subscribers[0]
     assert subscriber.full_name == "Khan, Ayesha"
 
 
