@@ -49,3 +49,15 @@ My prediction, written before any code. `check_subject(issue_text)` returns a li
 - an empty subject: one problem, empty
 - a subject of only spaces: one problem, empty
 - no Subject line at all: one problem, missing
+
+## Checking the other email rules
+
+My prediction, written before any code. `check_issue(issue_text)` returns a list of problems for all five rules in `docs/email-rules.md`, and the list is empty when the issue is fine.
+
+- `issues/issue-01.md`: no problems
+- a preview of 91 characters: one problem
+- no `{{first_name}}` in the body: one problem
+- two links: one problem. A link starting `http://` still counts as a link
+- no footer, and no greeting: two problems
+
+Then a command: `uv run mailroom check <issue file>` prints every problem on its own line and exits 1, or prints OK and exits 0.
