@@ -111,3 +111,7 @@ My prediction, written before any code. The run date is passed in as text like "
 - `in_last_30_days("2026-10-21", date(2026, 11, 20))`, a real date instead of text: crashes with `TypeError`
 - `in_last_30_days("2026-10-21", "20-11-2026")`, text in the wrong shape: crashes with `ValueError`
 - Not decided: making the text "2026-11-20" itself crash. That would change the function and the existing tests.
+
+## Showing a subscriber's name instead of {{first_name}}
+
+My prediction, written before any code: `print(subscriber)` will show the subscriber's name, instead of `{{first_name}}`.
