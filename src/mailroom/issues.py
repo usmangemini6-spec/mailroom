@@ -71,3 +71,10 @@ def check_issue(issue_text):
     problems = problems + check_links(issue_text)
     problems = problems + check_footer(issue_text)
     return problems
+
+
+def check_file(path):
+    file = open(path, encoding="utf-8")
+    text = file.read()
+    file.close()
+    return check_issue(text)
