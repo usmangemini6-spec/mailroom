@@ -34,3 +34,21 @@ def test_an_issue_with_no_subject_line_has_a_missing_subject():
     problems = check_subject("Hi {{first_name}},\n\nYou joined our waitlist.")
     assert len(problems) == 1
     assert "missing" in problems[0]
+
+
+# The limit counts characters, not bytes. 👍🏽 is two characters.
+THUMBS_UP = "\U0001F44D\U0001F3FD"
+
+
+def test_a_subject_with_an_emoji_counts_characters_not_bytes():
+    subject = THUMBS_UP + " Thanks for joining"
+    assert len(subject) == 21
+    assert check_subject("Subject: " + subject + "\n\nHi") == []
+
+
+def test_a_subject_of_51_characters_with_an_emoji_is_too_long():
+    subject = THUMBS_UP + " " + "x" * 48
+    assert len(subject) == 51
+    problems = check_subject("Subject: " + subject + "\n\nHi")
+    assert len(problems) == 1
+    assert "too long" in problems[0]

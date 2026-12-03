@@ -79,3 +79,10 @@ Sign-off before the footer:
 - a sign-off is a non-empty line right before the footer, after a blank line, and it is not the link line
 - the footer straight after the link line, with no sign-off: one problem
 - issue 01: no problems
+
+## How the subject length is counted
+
+My prediction, written before any code. The subject limit of 50 counts characters (Python code points, what `len` gives), not bytes. An emoji with a skin tone is two characters.
+
+- `👍🏽 Thanks for joining` (21 characters, 27 bytes): no problems
+- a subject of 51 characters that includes `👍🏽`: one problem, too long
