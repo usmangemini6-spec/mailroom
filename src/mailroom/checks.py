@@ -1,3 +1,5 @@
+from datetime import date
+
 from mailroom.issue import Issue, load_issue
 
 
@@ -94,3 +96,9 @@ def check_file(path: str | None) -> list[str]:
         return ["No issue file given"]
 
     return check_issue(load_issue(path))
+
+
+def check_joined_date(joined_on: date, run: str) -> list[str]:
+    if joined_on > date.fromisoformat(run):
+        return ["joined_on: " + joined_on.isoformat() + " is after the run date " + run]
+    return []

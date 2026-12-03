@@ -4,6 +4,8 @@ from typing import Literal
 
 from pydantic import BaseModel, EmailStr, Field, ValidationError, field_validator
 
+from mailroom.checks import check_joined_date
+
 COLUMNS = ["first_name", "last_name", "email", "group", "joined_on", "consent"]
 
 
@@ -14,6 +16,13 @@ class Subscriber(BaseModel):
     group: Literal["tea-curious", "gift-buyers", "daily-drinkers"]
     joined_on: date
     consent: str = Field(min_length=1)
+
+    @field_validator("email")
+    @classmethod
+    def only_example_com(cls, value: str) -> str:
+        if not value.endswith("@example.com"):
+            raise ValueError("email must be at @example.com")
+        return value
 
     @field_validator("group", mode="before")
     @classmethod
@@ -65,7 +74,7 @@ def load_subscribers(path: str) -> list[Subscriber]:
     return subscribers
 
 
-def import_subscribers(path: str) -> list[ImportRow]:
+def import_subscribers(path: str, run: str) -> list[ImportRow]:
     results: list[ImportRow] = []
     number = 0
     for line in read_lines(path):
@@ -86,7 +95,11 @@ def import_subscribers(path: str) -> list[ImportRow]:
                 problems.append(field + ": " + detail["msg"])
             results.append(ImportRow(number, name, None, problems))
         else:
-            results.append(ImportRow(number, name, subscriber, []))
+            late = check_joined_date(subscriber.joined_on, run)
+            if late:
+                results.append(ImportRow(number, name, None, late))
+            else:
+                results.append(ImportRow(number, name, subscriber, []))
     return results
 
 

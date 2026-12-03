@@ -35,7 +35,7 @@ def main() -> None:
         if args.file is None:
             print("No file given")
             sys.exit(1)
-        for row in import_subscribers(args.file):
+        for row in import_subscribers(args.file, run_date):
             if row.problems:
                 print("Row " + str(row.number) + ": " + row.name + " - rejected: " + "; ".join(row.problems))
             else:
