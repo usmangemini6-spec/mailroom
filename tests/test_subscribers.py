@@ -1,4 +1,4 @@
-from mailroom.subscribers import count_groups, load_subscribers
+from mailroom.subscribers import Subscriber, count_groups, load_subscribers
 
 # These came from my prediction in notes/predictions.md.
 
@@ -22,3 +22,13 @@ def test_gift_buyers_has_8_subscribers() -> None:
 def test_the_first_row_of_the_file_loads_as_ayesha() -> None:
     subscribers = load_subscribers("data/subscribers.csv")
     assert subscribers[0].first_name == "Ayesha"
+
+
+def test_full_name_puts_the_last_name_first() -> None:
+    subscriber = load_subscribers("data/subscribers.csv")[0]
+    assert subscriber.full_name == "Khan, Ayesha"
+
+
+def test_full_name_with_an_empty_last_name_is_just_the_first_name() -> None:
+    subscriber = Subscriber("Ayesha", "", "ayesha@example.com", "tea-curious", "2026-09-14", "waitlist form")
+    assert subscriber.full_name == "Ayesha"
