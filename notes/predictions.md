@@ -137,3 +137,5 @@ My prediction, written before any code. `subscriber.full_name` is read like a fi
 
 - the first row of `data/subscribers.csv` (Ayesha Khan): `Khan, Ayesha`
 - a subscriber with an empty last name and first name Ayesha: `Ayesha`, with no comma and no trailing space
+
+Added after the first two cases: a subscriber whose last name is only spaces, with first name Ayesha, gives `Ayesha`. A spaces-only last name counts as empty.

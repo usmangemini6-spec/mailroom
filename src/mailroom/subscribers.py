@@ -12,7 +12,7 @@ class Subscriber:
 
     @property
     def full_name(self) -> str:
-        if self.last_name == "":
+        if self.last_name.strip() == "":
             return self.first_name
         return self.last_name + ", " + self.first_name
 

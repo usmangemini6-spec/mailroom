@@ -32,3 +32,8 @@ def test_full_name_puts_the_last_name_first() -> None:
 def test_full_name_with_an_empty_last_name_is_just_the_first_name() -> None:
     subscriber = Subscriber("Ayesha", "", "ayesha@example.com", "tea-curious", "2026-09-14", "waitlist form")
     assert subscriber.full_name == "Ayesha"
+
+
+def test_full_name_with_a_last_name_of_only_spaces_is_just_the_first_name() -> None:
+    subscriber = Subscriber("Ayesha", "   ", "ayesha@example.com", "tea-curious", "2026-09-14", "waitlist form")
+    assert subscriber.full_name == "Ayesha"
