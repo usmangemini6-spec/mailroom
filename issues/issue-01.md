@@ -1,3 +1,6 @@
+Subject: The Steep Club opens Monday
+Preview: Your first box is on us. Pick your teas, skip any month, cancel in two clicks.
+
 Hi {{first_name}},
 
 You joined our waitlist because you love good tea. On Monday, The Steep Club opens: a box of three loose-leaf teas each month, picked by our blenders and sent to your door.
