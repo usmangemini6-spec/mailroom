@@ -148,3 +148,8 @@ Added: missing first names.
 ## Importing the new signups
 
 My prediction, written before any code: importing `data/new-signups.csv` will add **7 rows** to the subscribers. `data/subscribers.csv` goes from 24 rows to 31.
+
+More on the import. `data/new-signups.csv` has 8 rows below the header, numbered 1 to 8:
+1 Maria Lopez, 2 Omar Farooq, 3 Lena Weber, 4 Kofi Mensah, 5 Hana Sato, 6 Sara Ali, 7 Tom Lee, 8 Ines Costa.
+
+My prediction: the import takes rows 1, 2 and 4 to 8, which is **7 rows**, and **skips row 3** (Lena Weber, whose consent is empty). `data/subscribers.csv` goes from 24 rows to 31.
