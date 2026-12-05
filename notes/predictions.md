@@ -297,3 +297,27 @@ My prediction, written before any code. The same send, written with the official
 - the guards still stand: not localhost and not @example.com / @resend.dev are refused before any request
 
 Not decided yet: whether the package shows the status code, and which parts the package does for us (the request, the exceptions, the timeout, the retries). I will read its source to find out.
+
+## Retries, and a log line for each
+
+My prediction, written before any code. Mailroom retries a send only when the failure may be temporary: a 5xx from the server, or no connection. A 4xx is never retried (a 422, 404, 401 or 429 gets the same answer again). There are 3 tries in all: the first, then a retry after waiting 1 second, then a last retry after waiting 2 seconds. Then it gives up and reports the failure with its entry number, and the send carries on with the next email.
+
+Every retry is logged with its try number and its wait, one line per retry, printed by the commands module after the send, in the plan's order:
+`Try 2 of 3 for person1@example.com after waiting 1.0 seconds (503)`
+`Try 3 of 3 for person1@example.com after waiting 2.0 seconds (no connection)`
+
+Because a lost reply could make a retry send the same email twice, every email carries an `Idempotency-Key` header, the same on every try of that email: `mailroom-<run date>-<address>`, for example `mailroom-2026-12-07-ayesha.khan@example.com`.
+
+Decided while writing the tests, for me to check:
+- the wording of the log line, above, with "Try 2 of 3" (the second try is the first retry), not "Retry"
+- a retry keeps its place at the gate, so `--at-once 5` still means never more than 5 at once
+- a 429 is a 4xx, so it is not retried, even though it means "wait and try again". I decide if that changes.
+
+Cases I chose for the tests, for me to check:
+- a 503 then a 200: the email is sent, with 1 retry line
+- three 503s: it gives up after exactly 3 requests, with 2 retry lines, and an error that says it gave up after 3 tries
+- a 422, and a 429: exactly 1 request and no retry line
+- no connection, then a connection: the email is sent, with the line `(no connection)`
+- the waits show in the log line (0.01 and 0.02 seconds in the tests, so they stay fast)
+- every try of one email carries the same `Idempotency-Key`, `mailroom-2026-12-07-person0@example.com`
+- at once: one email that needs a retry still comes back in the plan's place, and the others are untouched
