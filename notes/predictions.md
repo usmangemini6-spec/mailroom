@@ -250,3 +250,7 @@ Cases I chose for the tests, for me to check:
 - a server that can't be reached is an InputError
 
 And the earlier prediction stands: for a good email the server sends back 200, and the body will be the emails we prepared in plan.json.
+
+## When the server says the email was created
+
+My prediction, written before any code. `mailroom send-one` also prints when the server says the email was created. It is the `created_at` field of the GET reply, printed as the server sends it, on its own line after the email status: `Created at: 2026-12-05T11:43:47.476Z`. It is the server's time, not ours, and our code does not read today's date.
