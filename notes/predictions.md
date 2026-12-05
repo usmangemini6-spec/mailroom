@@ -254,3 +254,12 @@ And the earlier prediction stands: for a good email the server sends back 200, a
 ## When the server says the email was created
 
 My prediction, written before any code. `mailroom send-one` also prints when the server says the email was created. It is the `created_at` field of the GET reply, printed as the server sends it, on its own line after the email status: `Created at: 2026-12-05T11:43:47.476Z`. It is the server's time, not ours, and our code does not read today's date.
+
+## Each server answer on purpose
+
+My prediction, written before any code. Each answer from the server gets its own plain message, and none is retried.
+- **422**: shows the server's own message, for example `The server refused the email: Missing required field: subject`. One request only. A 4xx is never retried, because sending the same thing again gets the same answer.
+- **404**: says the id is unknown: `The server does not know the email id <id>`.
+- **No connection**: says the practice server is not running, and how to start it: `The practice server is not running at http://localhost:4000. Start it with: npx emulate@0.12.3 start --service resend`.
+
+Assumed while writing the tests, for me to check: all three exit with 2; any other status keeps one plain sentence (`The server answered <code>: <message>`) and is not tested.
