@@ -204,3 +204,17 @@ Decided while writing the tests, for me to check:
 - the file is `{"run_date": ..., "entries": [...]}`, so the run date is written once at the top
 - `text` is the body of the issue, with the blank lines around it removed
 - no `{{` is left in any entry
+
+## mailroom send --from-plan
+
+My prediction, written before any code. `mailroom send --from-plan outbox/plan.json` reads the plan back through a model and checks it again. It does not build a plan and it does not send anything yet. It needs no --dry-run.
+
+The only rule is the subject: a subject of more than 50 characters fails, and exactly 50 passes. This is the same limit as `check_subject`, so the plan is not looser than the issue check. Nothing else is checked for now: not `to`, not `text`, not `run_date`, not an empty list of entries.
+
+- a plan written by `mailroom send <issue> --dry-run` passes the check
+- a subject of 51 characters fails, and the problem says which entry: `Entry 2: subject: ...`
+- a subject of exactly 50 characters passes
+- every bad entry is reported, not only the first
+- problems print, then exit with 1. A passing plan prints OK.
+
+Not decided yet, for me to answer: what a missing plan file or a plan that is not JSON should say. 
