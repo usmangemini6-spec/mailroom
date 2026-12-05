@@ -263,3 +263,9 @@ My prediction, written before any code. Each answer from the server gets its own
 - **No connection**: says the practice server is not running, and how to start it: `The practice server is not running at http://localhost:4000. Start it with: npx emulate@0.12.3 start --service resend`.
 
 Assumed while writing the tests, for me to check: all three exit with 2; any other status keeps one plain sentence (`The server answered <code>: <message>`) and is not tested.
+
+## A 401 from the service
+
+My prediction, written before any code. A 401 means the key was refused. Mailroom says one sentence, `The server refused the key. Check RESEND_API_KEY.`, and exits with 2. It is never retried, because the same key gets the same answer. The message never prints the key itself.
+
+The test uses a fake server at localhost that answers 401. The real service is never reached, because sending works only against localhost.
