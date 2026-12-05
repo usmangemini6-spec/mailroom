@@ -34,6 +34,8 @@ def not_running(base_url: str) -> str:
 
 
 def check_sent(sent: Sent) -> None:
+    if sent.status_code == 401:
+        raise InputError("The server refused the key. Check RESEND_API_KEY.")
     if sent.status_code == 422:
         raise InputError("The server refused the email: " + (sent.message or "no reason given"))
     if sent.status_code >= 400:

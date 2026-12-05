@@ -142,3 +142,18 @@ def test_no_connection_says_the_practice_server_is_not_running_and_how_to_start_
         send_email(client, URL, "re_practice", "delivered@resend.dev", "Hi", "Text")
     assert "The practice server is not running at http://localhost:4000" in str(error.value)
     assert "npx emulate@0.12.3 start --service resend" in str(error.value)
+
+
+def test_a_401_says_the_key_was_refused() -> None:
+    client = fake_server([], 401, {"message": "Invalid API key"})
+    sent = send_email(client, URL, "re_wrong_key", "delivered@resend.dev", "Hi", "Text")
+    with pytest.raises(InputError, match=r"The server refused the key\. Check RESEND_API_KEY\.") as error:
+        check_sent(sent)
+    assert "re_wrong_key" not in str(error.value)
+
+
+def test_a_401_is_never_retried() -> None:
+    requests: list[httpx.Request] = []
+    client = fake_server(requests, 401, {"message": "Invalid API key"})
+    send_email(client, URL, "re_wrong_key", "delivered@resend.dev", "Hi", "Text")
+    assert len(requests) == 1
