@@ -17,9 +17,11 @@ from mailroom.sender import check_sent, fetch_email, send_email
 from mailroom.subscribers import Problem, describe_problem, read_subscribers
 
 
-async def send_everything(url: str, key: str, entries: list[PlanEntry], limit: int, latency: float) -> list[Result]:
+async def send_everything(
+    url: str, key: str, entries: list[PlanEntry], limit: int, latency: float, run: str
+) -> list[Result]:
     async with httpx.AsyncClient() as client:
-        return await send_at_once(client, url, key, entries, limit, latency)
+        return await send_at_once(client, url, key, entries, limit, latency, run)
 
 
 def print_problems(problems: list[Problem]) -> None:
@@ -95,10 +97,13 @@ def main() -> None:
                 start = time.perf_counter()
                 if args.at_once is None:
                     with httpx.Client() as client:
-                        results = send_plan(client, url, key, entries, args.latency)
+                        results = send_plan(client, url, key, entries, args.latency, run_date)
                 else:
-                    results = asyncio.run(send_everything(url, key, entries, args.at_once, args.latency))
+                    results = asyncio.run(send_everything(url, key, entries, args.at_once, args.latency, run_date))
                 took = time.perf_counter() - start
+                for result in results:
+                    for line in result.retries:
+                        print(line)
                 failed = [result for result in results if result.error is not None]
                 for result in failed:
                     print("Entry " + str(result.number) + ": " + result.to + ": " + str(result.error))

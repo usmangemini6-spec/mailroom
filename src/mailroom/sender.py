@@ -4,7 +4,7 @@ from urllib.parse import urlparse
 import httpx
 from pydantic import BaseModel, ValidationError
 
-from mailroom.errors import InputError
+from mailroom.errors import InputError, ServerNotRunning
 
 FROM_ADDRESS = "onboarding@resend.dev"
 LOCAL_HOSTS = ["localhost", "127.0.0.1"]
@@ -62,22 +62,37 @@ def prepare_send(base_url: str, to: str, subject: str, text: str) -> dict[str, s
     return {"from": FROM_ADDRESS, "to": to, "subject": subject, "text": text}
 
 
+def make_headers(key: str, idempotency_key: str | None) -> dict[str, str]:
+    headers = {"Authorization": "Bearer " + key}
+    if idempotency_key is not None:
+        headers["Idempotency-Key"] = idempotency_key
+    return headers
+
+
 def read_sent(response: httpx.Response) -> Sent:
     try:
         reply = SendReply.model_validate_json(response.text)
     except ValidationError:
+        if response.status_code >= 500:
+            return Sent(response.status_code, None, None)
         raise InputError("The server's reply was not what we expected: " + response.text)
     return Sent(response.status_code, reply.id, reply.message)
 
 
 def send_email(
-    client: httpx.Client, base_url: str, key: str, to: str, subject: str, text: str
+    client: httpx.Client,
+    base_url: str,
+    key: str,
+    to: str,
+    subject: str,
+    text: str,
+    idempotency_key: str | None = None,
 ) -> Sent:
     body = prepare_send(base_url, to, subject, text)
     try:
-        response = client.post(base_url + "/emails", json=body, headers={"Authorization": "Bearer " + key})
+        response = client.post(base_url + "/emails", json=body, headers=make_headers(key, idempotency_key))
     except httpx.ConnectError:
-        raise InputError(not_running(base_url))
+        raise ServerNotRunning(not_running(base_url))
     return read_sent(response)
 
 
@@ -90,7 +105,7 @@ def fetch_email(client: httpx.Client, base_url: str, key: str, email_id: str) ->
     try:
         response = client.get(base_url + "/emails/" + email_id, headers={"Authorization": "Bearer " + key})
     except httpx.ConnectError:
-        raise InputError(not_running(base_url))
+        raise ServerNotRunning(not_running(base_url))
     if response.status_code == 404:
         raise InputError("The server does not know the email id " + email_id)
     try:
