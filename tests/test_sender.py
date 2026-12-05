@@ -4,7 +4,7 @@ import httpx
 import pytest
 
 from mailroom.errors import InputError
-from mailroom.sender import check_recipient, check_server, email_status, send_email
+from mailroom.sender import check_recipient, check_server, email_status, fetch_email, send_email
 
 # These are my predictions from notes/predictions.md. No test needs the real server.
 
@@ -105,3 +105,9 @@ def test_a_server_that_cannot_be_reached_is_an_input_error() -> None:
     client = httpx.Client(transport=httpx.MockTransport(refuse))
     with pytest.raises(InputError):
         send_email(client, URL, "re_practice", "delivered@resend.dev", "Hi", "Text")
+
+
+def test_the_get_returns_when_the_server_says_the_email_was_created() -> None:
+    reply = {"id": "abc", "last_event": "delivered", "created_at": "2026-12-05T11:43:47.476Z"}
+    client = fake_server([], 200, reply)
+    assert fetch_email(client, URL, "re_practice", "abc").created_at == "2026-12-05T11:43:47.476Z"

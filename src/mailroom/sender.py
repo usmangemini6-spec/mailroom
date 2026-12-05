@@ -17,6 +17,7 @@ class SendReply(BaseModel):
 
 class EmailReply(BaseModel):
     last_event: str
+    created_at: str | None = None
 
 
 @dataclass
@@ -55,6 +56,10 @@ def send_email(
 
 
 def email_status(client: httpx.Client, base_url: str, key: str, email_id: str) -> str:
+    return fetch_email(client, base_url, key, email_id).last_event
+
+
+def fetch_email(client: httpx.Client, base_url: str, key: str, email_id: str) -> EmailReply:
     check_server(base_url)
     try:
         response = client.get(base_url + "/emails/" + email_id, headers={"Authorization": "Bearer " + key})
@@ -64,4 +69,4 @@ def email_status(client: httpx.Client, base_url: str, key: str, email_id: str) -
         reply = EmailReply.model_validate_json(response.text)
     except ValidationError:
         raise InputError("The server's reply was not what we expected: " + response.text)
-    return reply.last_event
+    return reply

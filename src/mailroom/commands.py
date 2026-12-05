@@ -10,7 +10,7 @@ from mailroom.dates import count_joined, next_send
 from mailroom.errors import InputError
 from mailroom.issue import load_issue
 from mailroom.plan import check_plan, make_entry, make_plan
-from mailroom.sender import email_status, send_email
+from mailroom.sender import fetch_email, send_email
 from mailroom.subscribers import Problem, describe_problem, read_subscribers
 
 
@@ -99,7 +99,10 @@ def main() -> None:
                     print("The server sent no id")
                     sys.exit(1)
                 print("Id: " + sent.id)
-                print("Email status: " + email_status(client, url, key, sent.id))
+                email = fetch_email(client, url, key, sent.id)
+                print("Email status: " + email.last_event)
+                if email.created_at is not None:
+                    print("Created at: " + email.created_at)
         else:
             print("Hello from mailroom!")
     except InputError as error:
