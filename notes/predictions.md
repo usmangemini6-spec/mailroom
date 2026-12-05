@@ -269,3 +269,21 @@ Assumed while writing the tests, for me to check: all three exit with 2; any oth
 My prediction, written before any code. A 401 means the key was refused. Mailroom says one sentence, `The server refused the key. Check RESEND_API_KEY.`, and exits with 2. It is never retried, because the same key gets the same answer. The message never prints the key itself.
 
 The test uses a fake server at localhost that answers 401. The real service is never reached, because sending works only against localhost.
+
+## mailroom send, one by one and at once
+
+My prediction, written before any code. `mailroom send <issue> --run-date 2026-12-07 --latency 0.3` builds the plan, checks it again, then sends the whole plan one by one. It waits the latency before each request and prints the time it took, as one line at the end: `Sent 24 emails in 7.4 seconds`. With 24 emails and 0.3 seconds each, about 7.2 seconds of waiting, so a bit over 7.2.
+
+`--at-once 5` is the same send with asyncio, at most 5 at a time. The results come back in the plan's order. With 24 emails, 5 at a time and 0.3 seconds each, the waiting is 5 rounds (24 divided by 5, rounded up): about 1.5 seconds, so a bit over 1.5.
+
+Tests first: the order is kept, and never more than 5 run at once.
+
+Decided while answering questions, for me to check:
+- the plan is built, read back through the model, then sent: a bad issue or a bad plan sends nothing and exits 1
+- one email that fails does not stop the rest. Every entry is tried once and never retried. Every failure is listed with its entry number, and the exit is 1
+- a server address that is not localhost refuses the whole send before any request, with exit 2
+- `--at-once` below 1 is refused with one sentence and exit 2, because a limit of 0 would wait forever
+
+Cases I chose for the tests, for me to check:
+- one by one: the order is kept; each request waits the latency (3 emails at 0.1 take at least 0.25 seconds); a failed email does not stop the rest
+- at once: the order is kept even when the first email finishes last; with a limit of 5 never more than 5 run at once; and several do run at once (a send that never overlaps would pass the first test)
