@@ -222,3 +222,31 @@ Not decided yet, for me to answer: what a missing plan file or a plan that is no
 ## What the server sends back
 
 My prediction, written before any code. When we send a good email to the practice server, the server sends back a status code of 200, and the body of the reply will be all the emails we prepared and checked in `outbox/plan.json`.
+
+## mailroom send-one
+
+My prediction, written before any code. `mailroom send-one <issue> --to delivered@resend.dev` sends one email to the practice server with httpx: `POST /emails` with `from` onboarding@resend.dev, `to`, `subject` and `text`, and the key as a Bearer header. It prints the status code and the id, then GETs the email back and prints its status.
+
+The server's address and the key come from the environment: `RESEND_API_URL` and `RESEND_API_KEY`, with the defaults `http://localhost:4000` and `re_practice`. Sending works only against localhost.
+
+Two guards, both before any request is made:
+- refuse to send unless the address is localhost
+- refuse any recipient not at @example.com or @resend.dev
+
+Tests must not need the server. They use a fake one.
+
+Decided while answering questions:
+- "its status" is the `last_event` field of the GET reply (for example `delivered`)
+- the text is the issue with the first subscriber's first name (Ayesha), but it goes to the `--to` address
+- a refused guard prints one sentence and exits 2; an issue that fails the check prints its problems and exits 1; a server that can't be reached exits 2
+
+Cases I chose for the tests, for me to check:
+- the address `http://localhost:4000` and `http://127.0.0.1:4000` pass; `https://api.resend.com` and `http://localhost.evil.com:4000` are refused
+- recipients at @example.com and @resend.dev pass; `x@gmail.com` and `x@example.com.evil.com` are refused
+- a refused send never reaches the server
+- the POST goes to `/emails` with the Bearer header and the four fields
+- the reply's status code and id come back; a reply without an id gives no id
+- the GET goes to `/emails/<id>` and returns `last_event`
+- a server that can't be reached is an InputError
+
+And the earlier prediction stands: for a good email the server sends back 200, and the body will be the emails we prepared in plan.json.
