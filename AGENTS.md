@@ -17,6 +17,7 @@ Mailroom is a command-line tool for one newsletter: Kettlebird Tea's Steep Club.
 - Report every problem with its row. No traceback for a user's mistake.
 - Every function has type hints, and `uv run pyright` must be clean. When pyright finds a problem, fix the call, not the hint.
 - Never read today's date inside the logic. Pass the run date in. Only the command line may read today's date.
+- The key and the server address come from the environment (`RESEND_API_KEY`, `RESEND_API_URL`). Sending works only against localhost.
 - When something breaks, show me the full error before changing anything.
 
 ## How I learn

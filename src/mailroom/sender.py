@@ -1,0 +1,67 @@
+from dataclasses import dataclass
+from urllib.parse import urlparse
+
+import httpx
+from pydantic import BaseModel, ValidationError
+
+from mailroom.errors import InputError
+
+FROM_ADDRESS = "onboarding@resend.dev"
+LOCAL_HOSTS = ["localhost", "127.0.0.1"]
+ALLOWED_ENDINGS = ["@example.com", "@resend.dev"]
+
+
+class SendReply(BaseModel):
+    id: str | None = None
+
+
+class EmailReply(BaseModel):
+    last_event: str
+
+
+@dataclass
+class Sent:
+    status_code: int
+    id: str | None
+
+
+def check_server(base_url: str) -> None:
+    if urlparse(base_url).hostname not in LOCAL_HOSTS:
+        raise InputError("Refusing to send: the server address must be localhost, not " + base_url)
+
+
+def check_recipient(to: str) -> None:
+    for ending in ALLOWED_ENDINGS:
+        if to.endswith(ending):
+            return
+    raise InputError("Refusing to send: " + to + " is not at @example.com or @resend.dev")
+
+
+def send_email(
+    client: httpx.Client, base_url: str, key: str, to: str, subject: str, text: str
+) -> Sent:
+    check_server(base_url)
+    check_recipient(to)
+    body = {"from": FROM_ADDRESS, "to": to, "subject": subject, "text": text}
+    try:
+        response = client.post(base_url + "/emails", json=body, headers={"Authorization": "Bearer " + key})
+    except httpx.ConnectError:
+        raise InputError("Cannot reach the server at " + base_url)
+    try:
+        reply = SendReply.model_validate_json(response.text)
+    except ValidationError:
+        raise InputError("The server's reply was not what we expected: " + response.text)
+    return Sent(response.status_code, reply.id)
+
+
+def email_status(client: httpx.Client, base_url: str, key: str, email_id: str) -> str:
+    check_server(base_url)
+    try:
+        response = client.get(base_url + "/emails/" + email_id, headers={"Authorization": "Bearer " + key})
+    except httpx.ConnectError:
+        raise InputError("Cannot reach the server at " + base_url)
+    try:
+        reply = EmailReply.model_validate_json(response.text)
+    except ValidationError:
+        raise InputError("The server's reply was not what we expected: " + response.text)
+    return reply.last_event
