@@ -191,3 +191,16 @@ Two things stop everything with one plain sentence and exit with 2: no file, and
 For `data/new-signups.csv`, with the run date 2026-11-20 (this replaces my count of 2 good and 6 problems, which only fits if Kofi is rejected):
 - **3 good subscribers**: Maria, Kofi, Ines
 - **5 problems**: row 2 email (Omar), row 3 consent (Lena), row 5 joined_on (Hana), row 6 email (Sara), row 7 joined_on (Tom)
+
+## mailroom send --dry-run
+
+My prediction, written before any code. `mailroom send <issue> --dry-run --run-date 2026-12-07` checks the issue first, then writes `outbox/plan.json`: one entry per subscriber with `to`, `subject` and `text`. The text has every placeholder filled: their first name, the company address `12 Leaf Lane, Portland, OR 97201`, and the unsubscribe link `https://kettlebird.example/unsubscribe`. The plan also has the run date. `outbox/` is kept out of git.
+
+- 24 entries
+- the first entry is to `ayesha.khan@example.com`, and its text has "Hi Ayesha"
+- an issue that fails the check writes no plan
+
+Decided while writing the tests, for me to check:
+- the file is `{"run_date": ..., "entries": [...]}`, so the run date is written once at the top
+- `text` is the body of the issue, with the blank lines around it removed
+- no `{{` is left in any entry
