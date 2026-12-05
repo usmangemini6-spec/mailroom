@@ -218,3 +218,7 @@ The only rule is the subject: a subject of more than 50 characters fails, and ex
 - problems print, then exit with 1. A passing plan prints OK.
 
 Not decided yet, for me to answer: what a missing plan file or a plan that is not JSON should say. 
+
+## What the server sends back
+
+My prediction, written before any code. When we send a good email to the practice server, the server sends back a status code of 200, and the body of the reply will be all the emails we prepared and checked in `outbox/plan.json`.
