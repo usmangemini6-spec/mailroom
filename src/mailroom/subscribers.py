@@ -54,6 +54,10 @@ class ReadResult:
     problems: list[Problem]
 
 
+def describe_problem(problem: Problem) -> str:
+    return "Row " + str(problem.row) + ": " + problem.field + ": " + problem.message
+
+
 def read_lines(path: str) -> list[str]:
     try:
         file = open(path, encoding="utf-8")
