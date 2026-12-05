@@ -5,7 +5,7 @@ from datetime import date
 from mailroom.checks import check_file
 from mailroom.dates import count_joined, next_send
 from mailroom.errors import InputError
-from mailroom.plan import make_plan
+from mailroom.plan import check_plan, make_plan
 from mailroom.subscribers import Problem, describe_problem, read_subscribers
 
 
@@ -21,6 +21,7 @@ def main() -> None:
     parser.add_argument("--since-days", type=int, default=30)
     parser.add_argument("--run-date")
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--from-plan")
     args = parser.parse_args()
 
     # Only the command line reads today's date. The logic gets it passed in.
@@ -52,6 +53,13 @@ def main() -> None:
             print(str(len(result.subscribers)) + " good subscribers, " + str(len(result.problems)) + " problems")
             if result.problems:
                 sys.exit(1)
+        elif args.command == "send" and args.from_plan is not None:
+            problems = check_plan(args.from_plan)
+            if problems:
+                for problem in problems:
+                    print(problem)
+                sys.exit(1)
+            print("OK")
         elif args.command == "send":
             if args.file is None:
                 raise InputError("No issue file given. Use: mailroom send <issue> --dry-run")

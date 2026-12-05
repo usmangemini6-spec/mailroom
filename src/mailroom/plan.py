@@ -1,12 +1,42 @@
 import json
 from pathlib import Path
 
-from mailroom.checks import check_file
+from pydantic import BaseModel, Field, ValidationError
+
+from mailroom.checks import SUBJECT_LIMIT, check_file
 from mailroom.issue import load_issue
 from mailroom.subscribers import Subscriber, describe_problem, read_subscribers
 
 COMPANY_ADDRESS = "12 Leaf Lane, Portland, OR 97201"
 UNSUBSCRIBE_URL = "https://kettlebird.example/unsubscribe"
+
+
+class PlanEntry(BaseModel):
+    to: str
+    subject: str = Field(max_length=SUBJECT_LIMIT)
+    text: str
+
+
+class Plan(BaseModel):
+    run_date: str
+    entries: list[PlanEntry]
+
+
+def check_plan(path: str) -> list[str]:
+    text = Path(path).read_text(encoding="utf-8")
+    try:
+        Plan.model_validate_json(text)
+    except ValidationError as error:
+        problems: list[str] = []
+        for detail in error.errors():
+            place = detail["loc"]
+            if len(place) >= 3 and place[0] == "entries":
+                label = "Entry " + str(int(place[1]) + 1) + ": " + str(place[2])
+            else:
+                label = "Plan: " + ".".join(str(part) for part in place)
+            problems.append(label + ": " + detail["msg"])
+        return problems
+    return []
 
 
 def make_entry(subscriber: Subscriber, subject: str, body: str) -> dict[str, str]:

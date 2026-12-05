@@ -2,6 +2,8 @@ from datetime import date
 
 from mailroom.issue import Issue, load_issue
 
+SUBJECT_LIMIT = 50
+
 
 def check_subject(issue: Issue) -> list[str]:
     problems: list[str] = []
@@ -10,7 +12,7 @@ def check_subject(issue: Issue) -> list[str]:
         problems.append("Subject is missing")
     elif issue.subject == "":
         problems.append("Subject is empty")
-    elif len(issue.subject) > 50:
+    elif len(issue.subject) > SUBJECT_LIMIT:
         problems.append("Subject is too long")
 
     return problems
