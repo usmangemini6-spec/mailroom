@@ -1,17 +1,25 @@
 import argparse
+import asyncio
 import os
 import sys
+import time
 from datetime import date
 
 import httpx
 
+from mailroom.bulk import Result, send_at_once, send_plan
 from mailroom.checks import check_file
 from mailroom.dates import count_joined, next_send
 from mailroom.errors import InputError
 from mailroom.issue import load_issue
-from mailroom.plan import check_plan, make_entry, make_plan
+from mailroom.plan import PlanEntry, check_plan, load_plan, make_entry, make_plan
 from mailroom.sender import check_sent, fetch_email, send_email
 from mailroom.subscribers import Problem, describe_problem, read_subscribers
+
+
+async def send_everything(url: str, key: str, entries: list[PlanEntry], limit: int, latency: float) -> list[Result]:
+    async with httpx.AsyncClient() as client:
+        return await send_at_once(client, url, key, entries, limit, latency)
 
 
 def print_problems(problems: list[Problem]) -> None:
@@ -28,6 +36,8 @@ def main() -> None:
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--from-plan")
     parser.add_argument("--to")
+    parser.add_argument("--latency", type=float, default=0.0)
+    parser.add_argument("--at-once", type=int)
     args = parser.parse_args()
 
     # Only the command line reads today's date. The logic gets it passed in.
@@ -68,15 +78,33 @@ def main() -> None:
             print("OK")
         elif args.command == "send":
             if args.file is None:
-                raise InputError("No issue file given. Use: mailroom send <issue> --dry-run")
-            if not args.dry_run:
-                raise InputError("Real sending is not built yet. Use --dry-run")
+                raise InputError("No issue file given. Use: mailroom send <issue> [--dry-run] [--latency 0.3] [--at-once 5]")
             problems = make_plan(args.file, "data/subscribers.csv", run_date, "outbox/plan.json")
+            if not problems:
+                problems = check_plan("outbox/plan.json")
             if problems:
                 for problem in problems:
                     print(problem)
                 sys.exit(1)
-            print("Wrote outbox/plan.json")
+            if args.dry_run:
+                print("Wrote outbox/plan.json")
+            else:
+                url = os.environ.get("RESEND_API_URL", "http://localhost:4000")
+                key = os.environ.get("RESEND_API_KEY", "re_practice")
+                entries = load_plan("outbox/plan.json").entries
+                start = time.perf_counter()
+                if args.at_once is None:
+                    with httpx.Client() as client:
+                        results = send_plan(client, url, key, entries, args.latency)
+                else:
+                    results = asyncio.run(send_everything(url, key, entries, args.at_once, args.latency))
+                took = time.perf_counter() - start
+                failed = [result for result in results if result.error is not None]
+                for result in failed:
+                    print("Entry " + str(result.number) + ": " + result.to + ": " + str(result.error))
+                print("Sent " + str(len(results) - len(failed)) + " emails in " + str(round(took, 1)) + " seconds")
+                if failed:
+                    sys.exit(1)
         elif args.command == "send-one":
             if args.file is None or args.to is None:
                 raise InputError("Use: mailroom send-one <issue> --to <address>")

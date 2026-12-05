@@ -56,21 +56,29 @@ def check_recipient(to: str) -> None:
     raise InputError("Refusing to send: " + to + " is not at @example.com or @resend.dev")
 
 
-def send_email(
-    client: httpx.Client, base_url: str, key: str, to: str, subject: str, text: str
-) -> Sent:
+def prepare_send(base_url: str, to: str, subject: str, text: str) -> dict[str, str]:
     check_server(base_url)
     check_recipient(to)
-    body = {"from": FROM_ADDRESS, "to": to, "subject": subject, "text": text}
-    try:
-        response = client.post(base_url + "/emails", json=body, headers={"Authorization": "Bearer " + key})
-    except httpx.ConnectError:
-        raise InputError(not_running(base_url))
+    return {"from": FROM_ADDRESS, "to": to, "subject": subject, "text": text}
+
+
+def read_sent(response: httpx.Response) -> Sent:
     try:
         reply = SendReply.model_validate_json(response.text)
     except ValidationError:
         raise InputError("The server's reply was not what we expected: " + response.text)
     return Sent(response.status_code, reply.id, reply.message)
+
+
+def send_email(
+    client: httpx.Client, base_url: str, key: str, to: str, subject: str, text: str
+) -> Sent:
+    body = prepare_send(base_url, to, subject, text)
+    try:
+        response = client.post(base_url + "/emails", json=body, headers={"Authorization": "Bearer " + key})
+    except httpx.ConnectError:
+        raise InputError(not_running(base_url))
+    return read_sent(response)
 
 
 def email_status(client: httpx.Client, base_url: str, key: str, email_id: str) -> str:

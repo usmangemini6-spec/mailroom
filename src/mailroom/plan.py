@@ -65,3 +65,7 @@ def make_plan(issue_path: str, subscribers_path: str, run: str, out_path: str) -
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps({"run_date": run, "entries": entries}, indent=2), encoding="utf-8")
     return []
+
+
+def load_plan(path: str) -> Plan:
+    return Plan.model_validate_json(Path(path).read_text(encoding="utf-8"))
