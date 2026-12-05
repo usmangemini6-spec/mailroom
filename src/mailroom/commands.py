@@ -10,7 +10,7 @@ from mailroom.dates import count_joined, next_send
 from mailroom.errors import InputError
 from mailroom.issue import load_issue
 from mailroom.plan import check_plan, make_entry, make_plan
-from mailroom.sender import fetch_email, send_email
+from mailroom.sender import check_sent, fetch_email, send_email
 from mailroom.subscribers import Problem, describe_problem, read_subscribers
 
 
@@ -95,9 +95,8 @@ def main() -> None:
             with httpx.Client() as client:
                 sent = send_email(client, url, key, args.to, entry["subject"], entry["text"])
                 print("Status code: " + str(sent.status_code))
-                if sent.id is None:
-                    print("The server sent no id")
-                    sys.exit(1)
+                check_sent(sent)
+                assert sent.id is not None
                 print("Id: " + sent.id)
                 email = fetch_email(client, url, key, sent.id)
                 print("Email status: " + email.last_event)

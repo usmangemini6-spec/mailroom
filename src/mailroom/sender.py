@@ -9,9 +9,11 @@ from mailroom.errors import InputError
 FROM_ADDRESS = "onboarding@resend.dev"
 LOCAL_HOSTS = ["localhost", "127.0.0.1"]
 ALLOWED_ENDINGS = ["@example.com", "@resend.dev"]
+START_COMMAND = "npx emulate@0.12.3 start --service resend"
 
 
 class SendReply(BaseModel):
+    message: str | None = None
     id: str | None = None
 
 
@@ -24,6 +26,20 @@ class EmailReply(BaseModel):
 class Sent:
     status_code: int
     id: str | None
+    message: str | None = None
+
+
+def not_running(base_url: str) -> str:
+    return "The practice server is not running at " + base_url + ". Start it with: " + START_COMMAND
+
+
+def check_sent(sent: Sent) -> None:
+    if sent.status_code == 422:
+        raise InputError("The server refused the email: " + (sent.message or "no reason given"))
+    if sent.status_code >= 400:
+        raise InputError("The server answered " + str(sent.status_code) + ": " + (sent.message or "no reason given"))
+    if sent.id is None:
+        raise InputError("The server sent no id")
 
 
 def check_server(base_url: str) -> None:
@@ -47,12 +63,12 @@ def send_email(
     try:
         response = client.post(base_url + "/emails", json=body, headers={"Authorization": "Bearer " + key})
     except httpx.ConnectError:
-        raise InputError("Cannot reach the server at " + base_url)
+        raise InputError(not_running(base_url))
     try:
         reply = SendReply.model_validate_json(response.text)
     except ValidationError:
         raise InputError("The server's reply was not what we expected: " + response.text)
-    return Sent(response.status_code, reply.id)
+    return Sent(response.status_code, reply.id, reply.message)
 
 
 def email_status(client: httpx.Client, base_url: str, key: str, email_id: str) -> str:
@@ -64,7 +80,9 @@ def fetch_email(client: httpx.Client, base_url: str, key: str, email_id: str) ->
     try:
         response = client.get(base_url + "/emails/" + email_id, headers={"Authorization": "Bearer " + key})
     except httpx.ConnectError:
-        raise InputError("Cannot reach the server at " + base_url)
+        raise InputError(not_running(base_url))
+    if response.status_code == 404:
+        raise InputError("The server does not know the email id " + email_id)
     try:
         reply = EmailReply.model_validate_json(response.text)
     except ValidationError:

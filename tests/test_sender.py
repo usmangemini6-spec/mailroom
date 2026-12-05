@@ -4,7 +4,7 @@ import httpx
 import pytest
 
 from mailroom.errors import InputError
-from mailroom.sender import check_recipient, check_server, email_status, fetch_email, send_email
+from mailroom.sender import check_recipient, check_sent, check_server, email_status, fetch_email, send_email
 
 # These are my predictions from notes/predictions.md. No test needs the real server.
 
@@ -111,3 +111,34 @@ def test_the_get_returns_when_the_server_says_the_email_was_created() -> None:
     reply = {"id": "abc", "last_event": "delivered", "created_at": "2026-12-05T11:43:47.476Z"}
     client = fake_server([], 200, reply)
     assert fetch_email(client, URL, "re_practice", "abc").created_at == "2026-12-05T11:43:47.476Z"
+
+
+def test_a_422_shows_the_servers_own_message() -> None:
+    client = fake_server([], 422, {"message": "Missing required field: subject"})
+    sent = send_email(client, URL, "re_practice", "delivered@resend.dev", "", "Text")
+    with pytest.raises(InputError, match="The server refused the email: Missing required field: subject"):
+        check_sent(sent)
+
+
+def test_a_422_is_never_retried() -> None:
+    requests: list[httpx.Request] = []
+    client = fake_server(requests, 422, {"message": "Missing required field: subject"})
+    send_email(client, URL, "re_practice", "delivered@resend.dev", "", "Text")
+    assert len(requests) == 1
+
+
+def test_a_404_says_the_id_is_unknown() -> None:
+    client = fake_server([], 404, {"message": "Email not found"})
+    with pytest.raises(InputError, match="The server does not know the email id abc"):
+        fetch_email(client, URL, "re_practice", "abc")
+
+
+def test_no_connection_says_the_practice_server_is_not_running_and_how_to_start_it() -> None:
+    def refuse(request: httpx.Request) -> httpx.Response:
+        raise httpx.ConnectError("no server")
+
+    client = httpx.Client(transport=httpx.MockTransport(refuse))
+    with pytest.raises(InputError) as error:
+        send_email(client, URL, "re_practice", "delivered@resend.dev", "Hi", "Text")
+    assert "The practice server is not running at http://localhost:4000" in str(error.value)
+    assert "npx emulate@0.12.3 start --service resend" in str(error.value)
