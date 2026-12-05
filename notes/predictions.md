@@ -287,3 +287,13 @@ Decided while answering questions, for me to check:
 Cases I chose for the tests, for me to check:
 - one by one: the order is kept; each request waits the latency (3 emails at 0.1 take at least 0.25 seconds); a failed email does not stop the rest
 - at once: the order is kept even when the first email finishes last; with a limit of 5 never more than 5 run at once; and several do run at once (a send that never overlaps would pass the first test)
+
+## The same send with the official resend package
+
+My prediction, written before any code. The same send, written with the official `resend` package and pointed at the practice server with `RESEND_API_URL`, gives the same answers as our httpx version:
+- a good email gets an id
+- a missing subject is refused with the server's own message, and not retried
+- no connection says the practice server is not running
+- the guards still stand: not localhost and not @example.com / @resend.dev are refused before any request
+
+Not decided yet: whether the package shows the status code, and which parts the package does for us (the request, the exceptions, the timeout, the retries). I will read its source to find out.
